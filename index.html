@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Theft Prevention Framework</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .main-layout {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 320px;
+            background: #f8f9fa;
+            border-right: 2px solid #e0e0e0;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .sidebar h3 {
+            padding: 15px 20px;
+            color: #1e3c72;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .nav-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover {
+            background: #e3f2fd;
+            border-left-color: #2a5298;
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, #e3f2fd 0%, #f8f9fa 100%);
+            border-left-color: #1e3c72;
+            font-weight: 600;
+        }
+
+        .nav-item-number {
+            background: #2a5298;
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .nav-item.active .nav-item-number {
+            background: #1e3c72;
+        }
+
+        .nav-item-text {
+            flex: 1;
+            font-size: 0.95em;
+        }
+
+        .priority-tag {
+            background: #f5576c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: 600;
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #2a5298;
+        }
+
+        .section-number {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .section-header h2 {
+            color: #1e3c72;
+            font-size: 2em;
+            flex-grow: 1;
+        }
+
+        .priority-badge {
+            background: #f5576c;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-left: 15px;
+        }
+
+        .intro-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f0f4ff 100%);
+            padding: 25px;
+            border-left: 5px solid #2a5298;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .intro-box p {
+            font-size: 1.1em;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .control-item {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #2a5298;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .control-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-item h4 {
+            color: #1e3c72;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+
+        .control-item p {
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .control-item ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .control-item li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .warning-box p {
+            color: #856404;
+        }
+
+        .tip-box {
+            background: #d1ecf1;
+            border-left: 5px solid #0c5460;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+
+        .tip-box h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .tip-box p {
+            color: #0c5460;
+        }
+
+        .implementation-note {
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            border-left: 5px solid #00acc1;
+        }
+
+        .implementation-note h4 {
+            color: #006064;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .implementation-note ul {
+            margin-left: 20px;
+        }
+
+        .implementation-note li {
+            margin-bottom: 8px;
+            color: #006064;
+        }
+
+        .key-principle {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            margin: 25px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .checklist {
+            background: #e8f5e9;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .checklist h4 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+
+        .checklist-item::before {
+            content: "✓";
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 1.3em;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .triangle-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .triangle-item {
+            flex: 1;
+            min-width: 250px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .triangle-item h4 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .triangle-item.control {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.3);
+        }
+
+        .nav-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 6px;
+            border-radius: 3px;
+            margin: 20px 20px 0 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #1e3c72 0%, #2a5298 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 300px;
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+
+            .content-area {
+                padding: 20px;
+            }
+
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header h2 {
+                font-size: 1.5em;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.6em;
+            }
+
+            .nav-button {
+                padding: 12px 20px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Internal Theft Prevention Framework</h1>
+            <p>A Comprehensive Guide to Protecting Your Business</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="main-layout">
+            <div class="sidebar">
+                <h3>Navigation</h3>
+                <div class="nav-item active" onclick="showSection(0)">
+                    <div class="nav-item-number">📚</div>
+                    <div class="nav-item-text">Introduction</div>
+                </div>
+                <div class="nav-item" onclick="showSection(1)">
+                    <div class="nav-item-number">1</div>
+                    <div class="nav-item-text">Financial Controls</div>
+                    <span class="priority-tag">HIGH</span>
+                </div>
+                <div class="nav-item" onclick="showSection(2)">
+                    <div class="nav-item-number">2</div>
+                    <div class="nav-item-text">Cash Collection Controls</div>
+                </div>
+                <div class="nav-item" onclick="showSection(3)">
+                    <div class="nav-item-number">3</div>
+                    <div class="nav-item-text">Digital Payment & Invoicing</div>
+                </div>
+                <div class="nav-item" onclick="showSection(4)">
+                    <div class="nav-item-number">4</div>
+                    <div class="nav-item-text">Asset Control & Tracking</div>
+                </div>
+                <div class="nav-item" onclick="showSection(5)">
+                    <div class="nav-item-number">5</div>
+                    <div class="nav-item-text">Access & Permission Controls</div>
+                </div>
+                <div class="nav-item" onclick="showSection(6)">
+                    <div class="nav-item-number">6</div>
+                    <div class="nav-item-text">Google Workspace Protection</div>
+                </div>
+                <div class="nav-item" onclick="showSection(7)">
+                    <div class="nav-item-number">7</div>
+                    <div class="nav-item-text">Background Checks & Onboarding</div>
+                </div>
+                <div class="nav-item" onclick="showSection(8)">
+                    <div class="nav-item-number">8</div>
+                    <div class="nav-item-text">Core Values as Control</div>
+                </div>
+                <div class="nav-item" onclick="showSection(9)">
+                    <div class="nav-item-number">9</div>
+                    <div class="nav-item-text">Policies & Communication</div>
+                </div>
+                <div class="nav-item" onclick="showSection(10)">
+                    <div class="nav-item-number">10</div>
+                    <div class="nav-item-text">Monitoring & Audits</div>
+                </div>
+                <div class="nav-item" onclick="showSection(11)">
+                    <div class="nav-item-number">11</div>
+                    <div class="nav-item-text">Technology Safeguards</div>
+                </div>
+                <div class="nav-item" onclick="showSection(12)">
+                    <div class="nav-item-number">12</div>
+                    <div class="nav-item-text">Behavioral Warning Signals</div>
+                </div>
+                <div class="nav-item" onclick="showSection(13)">
+                    <div class="nav-item-number">13</div>
+                    <div class="nav-item-text">Psychological Safety</div>
+                </div>
+                <div class="nav-item" onclick="showSection(14)">
+                    <div class="nav-item-number">14</div>
+                    <div class="nav-item-text">Leadership Self-Check</div>
+                </div>
+                <div class="nav-item" onclick="showSection(15)">
+                    <div class="nav-item-number">15</div>
+                    <div class="nav-item-text">Legal & Insurance</div>
+                </div>
+                <div class="nav-item" onclick="showSection(16)">
+                    <div class="nav-item-number">🚀</div>
+                    <div class="nav-item-text">Implementation Roadmap</div>
+                </div>
+                <div class="nav-item" onclick="showSection(17)">
+                    <div class="nav-item-number">✓</div>
+                    <div class="nav-item-text">Quick Reference Checklist</div>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Section 0: Introduction -->
+                <div class="content-section active" id="section-0">
+                    <div class="section-header">
+                        <div class="section-number">📚</div>
+                        <h2>Introduction</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p><strong>Why This Framework Matters:</strong></p>
+                        <p style="margin-top: 15px;">Internal theft causes significant financial and emotional damage to businesses. This framework provides practical, actionable steps to prevent fraud and create a culture of integrity and accountability. The goal is not to create a culture of suspicion, but to eliminate opportunities for misconduct while treating your team with dignity and respect.</p>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.6em;">Understanding the Fraud Triangle</h3>
+                    <p style="margin-bottom: 20px; color: #555; font-size: 1.05em;">Fraud happens when three elements exist together:</p>
+
+                    <div class="triangle-container">
+                        <div class="triangle-item">
+                            <h4>Opportunity</h4>
+                            <p>Weak controls, poor oversight, or unchecked access to money/assets</p>
+                        </div>
+                        <div class="triangle-item">
+                            <h4>Pressure</h4>
+                            <p>Financial stress, addiction, family crisis, or lifestyle demands</p>
+                        </div>
+                        <div class="triangle-item">
+                            <h4>Rationalization</h4>
+                            <p>"I deserve this," "They won't notice," or "I'll pay it back"</p>
+                        </div>
+                    </div>
+
+                    <div class="triangle-container" style="margin-top: 30px;">
+                        <div class="triangle-item control">
+                            <h4>✓ What You CAN Control</h4>
+                            <p><strong>OPPORTUNITY</strong> - Through systems, checks, and processes</p>
+                        </div>
+                    </div>
+
+                    <div class="key-principle">
+                        <strong>Core Principle:</strong> You cannot control pressure or rationalization—but you can eliminate opportunity through smart controls.
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" disabled>← Previous</button>
+                        <button class="nav-button" onclick="showSection(1)">Next: Financial Controls →</button>
+                    </div>
+                </div>
+
+                <!-- Section 1: Financial Controls -->
+                <div class="content-section" id="section-1">
+                    <div class="section-header">
+                        <div class="section-number">1</div>
+                        <h2>Financial Controls</h2>
+                        <span class="priority-badge">HIGHEST PRIORITY</span>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>These controls reduce opportunity—the main driver of internal fraud. Strong financial controls are your first line of defense.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🔄 Segregation of Duties</h4>
+                            <p>One person should <strong>never</strong> handle all of these:</p>
+                            <ul>
+                                <li>Making sales</li>
+                                <li>Receiving payments</li>
+                                <li>Recording transactions</li>
+                                <li>Reconciling accounts</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>✅ Dual Authorization</h4>
+                            <p>Require two approvals for:</p>
+                            <ul>
+                                <li>Client payments above threshold</li>
+                                <li>Refunds or write-offs</li>
+                                <li>Asset purchases (car, laptop, etc.)</li>
+                                <li>Any exceptions to standard processes</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📊 Daily Reconciliation</h4>
+                            <p>Match client receipts with bank entries <strong>every single day</strong>. Don't let discrepancies accumulate.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🏦 Direct Payments Only</h4>
+                            <p>All client payments must go directly to company bank accounts—never to:</p>
+                            <ul>
+                                <li>Personal UPI or wallets</li>
+                                <li>Individual employee accounts</li>
+                                <li>Cash (unless explicitly controlled—see Section 2)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Warning Sign</h4>
+                        <p>If any team member says "I'm the only one who can handle this" or resists transparency in financial matters, this is a major red flag requiring immediate attention.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(0)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(2)">Next: Cash Controls →</button>
+                    </div>
+                </div>
+
+                <!-- Section 2: Cash Controls -->
+                <div class="content-section" id="section-2">
+                    <div class="section-header">
+                        <div class="section-number">2</div>
+                        <h2>Cash Collection Controls</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p><strong>Cash creates the highest risk.</strong> If you must accept cash, implement strict controls. Consider transitioning to 100% digital payments to eliminate this risk entirely.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>📝 Written Authorization</h4>
+                            <p>Maintain an approved list of who can collect cash. No exceptions without written approval from management.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🧾 Immediate Receipts</h4>
+                            <p>Use numbered receipt books or digital receipts tied to your accounting system. Every cash transaction must have a receipt issued immediately.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🏦 Same-Day Deposit</h4>
+                            <p>All cash must be deposited and reported the same day it's collected. No overnight holding of cash.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📋 Daily Cash Register</h4>
+                            <p>Maintain a daily log showing:</p>
+                            <ul>
+                                <li>Opening balance</li>
+                                <li>Cash received with receipt numbers</li>
+                                <li>Deposits made</li>
+                                <li>Closing balance (should be zero)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Best Practice</h4>
+                        <p>Transition to 100% digital payments wherever possible. Use payment gateways, bank transfers, or digital wallets to eliminate cash handling entirely. This removes one of the biggest theft vulnerabilities.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(1)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(3)">Next: Digital Payment →</button>
+                    </div>
+                </div>
+
+                <!-- Section 3: Digital Payment -->
+                <div class="content-section" id="section-3">
+                    <div class="section-header">
+                        <div class="section-number">3</div>
+                        <h2>Digital Payment & Invoicing Discipline</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Automated systems reduce human intervention and therefore reduce opportunities for fraud. Every transaction should have a digital trail.</p>
+                    </div>
+
+                    <div class="checklist">
+                        <h4>Implementation Checklist:</h4>
+                        <div class="checklist-item">System-generated invoices only (no manual invoices)</div>
+                        <div class="checklist-item">CRM → Invoice → Payment linkage tracked automatically</div>
+                        <div class="checklist-item">Automated payment confirmations sent directly to clients</div>
+                        <div class="checklist-item">No one can delete or edit transactions without audit trail</div>
+                        <div class="checklist-item">Payment gateway integrated with accounting software</div>
+                        <div class="checklist-item">Real-time dashboard showing pending payments</div>
+                        <div class="checklist-item">Automatic alerts for payment delays or discrepancies</div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Critical Warning: Manual Invoices</h4>
+                        <p>Manual invoices (Word, Excel, or handwritten) are the easiest way for employees to steal. They can create fake invoices, manipulate amounts, or pocket payments without record. If your business still uses manual invoicing, transitioning to automated systems should be your #1 priority.</p>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Best Practice</h4>
+                        <p>Choose accounting software that integrates directly with your bank account. This creates an automatic match between invoices sent and payments received, making it nearly impossible to hide missing payments. Look for software with strong audit trail features and user permission controls.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(2)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(4)">Next: Asset Control →</button>
+                    </div>
+                </div>
+
+                <!-- Section 4: Asset Control -->
+                <div class="content-section" id="section-4">
+                    <div class="section-header">
+                        <div class="section-number">4</div>
+                        <h2>Asset Control & Tracking</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Physical assets like cars, laptops, and phones are high-value targets. Proper tracking and accountability prevent theft and misuse.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>📋 Central Asset Register</h4>
+                            <p>Maintain a master list tracking:</p>
+                            <ul>
+                                <li>Asset description and serial number</li>
+                                <li>Purchase date and value</li>
+                                <li>Assigned to (employee name)</li>
+                                <li>Date of allocation</li>
+                                <li>Condition (at allocation and return)</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🚗 Vehicle Tracking</h4>
+                            <p>For company vehicles:</p>
+                            <ul>
+                                <li>Install GPS tracking devices</li>
+                                <li>Monitor usage and location</li>
+                                <li>Set up geofencing alerts</li>
+                                <li>Track mileage and fuel usage</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>💻 Device Management</h4>
+                            <p>For laptops and mobiles:</p>
+                            <ul>
+                                <li>Install MDM (Mobile Device Management) software</li>
+                                <li>Enable remote lock and wipe capabilities</li>
+                                <li>Track device location</li>
+                                <li>Monitor usage and data access</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📄 Documentation Required</h4>
+                            <p>For every asset:</p>
+                            <ul>
+                                <li>Signed handover form with photos</li>
+                                <li>Clear usage policy acknowledgment</li>
+                                <li>Return form upon exit</li>
+                                <li>Quarterly physical verification</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Exit Protocol</h4>
+                        <p>When someone exits or is suspended, immediately: (1) Revoke all system access, (2) Lock company devices remotely, (3) Schedule asset return within 24 hours, (4) Verify condition and completeness.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(3)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(5)">Next: Access Controls →</button>
+                    </div>
+                </div>
+
+                <!-- Section 5: Access Controls -->
+                <div class="content-section" id="section-5">
+                    <div class="section-header">
+                        <div class="section-number">5</div>
+                        <h2>Access & Permission Controls</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Limit system access based on the principle of "least privilege"—people should only have access to what they need to do their job.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>👥 Role-Based Access</h4>
+                            <p>Define clear roles with specific permissions:</p>
+                            <ul>
+                                <li>Sales team: CRM, basic client info</li>
+                                <li>Accounting: Full financial access</li>
+                                <li>Management: All systems</li>
+                                <li>Review permissions quarterly</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🔐 Password Security</h4>
+                            <p>Enforce strong security practices:</p>
+                            <ul>
+                                <li>No shared login credentials</li>
+                                <li>Mandatory password changes every 60-90 days</li>
+                                <li>Two-factor authentication (2FA) for critical systems</li>
+                                <li>Use password manager for team</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>⚡ Immediate Revocation</h4>
+                            <p>Have a process to immediately revoke access when:</p>
+                            <ul>
+                                <li>Employee resigns or is terminated</li>
+                                <li>Role changes significantly</li>
+                                <li>Suspicious activity detected</li>
+                                <li>Extended leave begins</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📊 Access Logging</h4>
+                            <p>Track who accesses what:</p>
+                            <ul>
+                                <li>Login/logout times</li>
+                                <li>Files accessed or downloaded</li>
+                                <li>Changes made to records</li>
+                                <li>Failed login attempts</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Quick Win</h4>
+                        <p>Start by implementing two-factor authentication (2FA) on all financial systems and email accounts. This single change dramatically reduces the risk of unauthorized access.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(4)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(6)">Next: Google Workspace →</button>
+                    </div>
+                </div>
+
+                <!-- Section 6: Google Workspace -->
+                <div class="content-section" id="section-6">
+                    <div class="section-header">
+                        <div class="section-number">6</div>
+                        <h2>Google Workspace & Data Protection</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Protect your business data from deletion, theft, or misuse—both accidental and intentional.</p>
+                    </div>
+
+                    <div class="control-item" style="margin-bottom: 20px;">
+                        <h4>☁️ Ownership Control (Critical)</h4>
+                        <p><strong>All Google Drive files must be owned by company accounts, not individual employees.</strong></p>
+                        <p style="margin-top: 10px;">Employees should have shared access only. This ensures:</p>
+                        <ul>
+                            <li>Files don't disappear when someone leaves</li>
+                            <li>You can revoke access immediately</li>
+                            <li>Company retains control over all data</li>
+                        </ul>
+                    </div>
+
+                    <div class="control-item" style="margin-bottom: 20px;">
+                        <h4>💾 Automated Cloud Backup</h4>
+                        <p>Use third-party backup solutions to protect against:</p>
+                        <ul>
+                            <li>Accidental or malicious deletion</li>
+                            <li>Account compromise or hacking</li>
+                            <li>Insider misuse or sabotage</li>
+                            <li>Ransomware attacks</li>
+                        </ul>
+                    </div>
+
+                    <div class="implementation-note">
+                        <h4>Recommended Backup Solutions:</h4>
+                        <ul>
+                            <li><strong>Spanning Backup</strong> for Google Workspace</li>
+                            <li><strong>Backupify</strong> (Datto)</li>
+                            <li><strong>CloudAlly</strong></li>
+                            <li><strong>Afi.ai</strong></li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Important:</strong> Test your backups quarterly to ensure they actually work when needed!</p>
+                    </div>
+
+                    <div class="checklist">
+                        <h4>Google Workspace Security Checklist:</h4>
+                        <div class="checklist-item">Enable 2-factor authentication for all users</div>
+                        <div class="checklist-item">Set up admin alerts for suspicious activity</div>
+                        <div class="checklist-item">Regularly audit file sharing settings</div>
+                        <div class="checklist-item">Use organizational units for access control</div>
+                        <div class="checklist-item">Enable audit logs and review quarterly</div>
+                        <div class="checklist-item">Set up automated backup with third-party tool</div>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(5)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(7)">Next: Background Checks →</button>
+                    </div>
+                </div>
+
+                <!-- Section 7: Background Checks -->
+                <div class="content-section" id="section-7">
+                    <div class="section-header">
+                        <div class="section-number">7</div>
+                        <h2>Background Checks & Onboarding</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Prevention starts at hiring. Especially critical for finance, sales, and administrative roles where employees handle money or sensitive data.</p>
+                    </div>
+
+                    <div class="checklist">
+                        <h4>Pre-Hiring Verification:</h4>
+                        <div class="checklist-item">Identity verification (government-issued ID, address proof)</div>
+                        <div class="checklist-item">Past employment verification (minimum last 2 employers)</div>
+                        <div class="checklist-item">Reference checks (minimum 2 professional references)</div>
+                        <div class="checklist-item">Educational qualifications verification</div>
+                        <div class="checklist-item">Criminal background check (where legally permitted)</div>
+                        <div class="checklist-item">Credit check for finance roles (where permitted)</div>
+                    </div>
+
+                    <div class="implementation-note">
+                        <h4>Employment Contract Must Include:</h4>
+                        <ul>
+                            <li><strong>Clear definition</strong> of what constitutes financial misconduct</li>
+                            <li><strong>Asset usage policies</strong> and return requirements</li>
+                            <li><strong>Recovery rights</strong> for stolen amounts or assets</li>
+                            <li><strong>Termination clauses</strong> for policy violations</li>
+                            <li><strong>Non-compete and confidentiality</strong> agreements</li>
+                            <li><strong>Acknowledgment</strong> of all company policies</li>
+                        </ul>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>📋 Onboarding Checklist</h4>
+                            <ul>
+                                <li>Review and sign employment contract</li>
+                                <li>Sign all policy acknowledgments</li>
+                                <li>Complete ethics and compliance training</li>
+                                <li>Understand reporting mechanisms</li>
+                                <li>Receive access credentials securely</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🎓 Training Requirements</h4>
+                            <ul>
+                                <li>Company values and ethics</li>
+                                <li>Financial handling procedures</li>
+                                <li>Data security practices</li>
+                                <li>Whistleblower protection</li>
+                                <li>Consequences of violations</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(6)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(8)">Next: Core Values →</button>
+                    </div>
+                </div>
+
+                <!-- Section 8: Core Values -->
+                <div class="content-section" id="section-8">
+                    <div class="section-header">
+                        <div class="section-number">8</div>
+                        <h2>Core Values as a Control Layer</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p style="font-size: 1.15em;"><strong>Controls fail without values.</strong> Your company culture is your first line of defense. Technical controls catch mistakes; values prevent intentional wrongdoing.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🎯 Define Core Values</h4>
+                            <p>Clearly articulate and communicate values such as:</p>
+                            <ul>
+                                <li><strong>Integrity:</strong> Do the right thing, even when no one is watching</li>
+                                <li><strong>Accountability:</strong> Take ownership of actions and outcomes</li>
+                                <li><strong>Transparency:</strong> Open, honest communication</li>
+                                <li><strong>Trust with verification:</strong> We trust our team, but we verify through systems</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🔄 Integration Points</h4>
+                            <p>Weave values throughout the employee lifecycle:</p>
+                            <ul>
+                                <li><strong>Hiring:</strong> Ask values-based interview questions</li>
+                                <li><strong>Onboarding:</strong> Explicitly teach company values</li>
+                                <li><strong>Performance reviews:</strong> Evaluate values alignment</li>
+                                <li><strong>Promotions:</strong> Promote based on values, not just results</li>
+                                <li><strong>Recognition:</strong> Celebrate values-driven behavior</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>⚖️ Consistent Enforcement</h4>
+                            <p>Make ethical violations a <strong>values breach</strong>, not just a rule breach.</p>
+                            <ul>
+                                <li>Apply consequences consistently</li>
+                                <li>No exceptions for high performers</li>
+                                <li>Address violations quickly and decisively</li>
+                                <li>Communicate outcomes appropriately</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>👁️ People Are Watching</h4>
+                            <p>Your team watches what you tolerate:</p>
+                            <ul>
+                                <li>Tolerating small violations enables larger ones</li>
+                                <li>Special treatment for favorites creates resentment</li>
+                                <li>Inconsistent enforcement breeds cynicism</li>
+                                <li>Your actions speak louder than policies</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="key-principle">
+                        People don't violate their deeply held values. If integrity is truly a core value—not just a poster on the wall—it becomes a powerful internal control.
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(7)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(9)">Next: Policies →</button>
+                    </div>
+                </div>
+
+                <!-- Section 9: Policies -->
+                <div class="content-section" id="section-9">
+                    <div class="section-header">
+                        <div class="section-number">9</div>
+                        <h2>Clear Policies & Zero-Tolerance Communication</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Make expectations crystal clear. Ambiguity creates opportunities for rationalization.</p>
+                    </div>
+
+                    <div class="control-item" style="margin-bottom: 25px;">
+                        <h4>📜 Required Written Policies:</h4>
+                        <ul>
+                            <li><strong>Client payment handling:</strong> Who can collect, how, when, and documentation required</li>
+                            <li><strong>Asset usage:</strong> Personal use allowed? Return procedures? Consequences for damage/loss?</li>
+                            <li><strong>Ethical conduct:</strong> Clear examples of acceptable vs. unacceptable behavior</li>
+                            <li><strong>Conflicts of interest:</strong> Disclosure requirements and restrictions</li>
+                            <li><strong>Whistleblower protection:</strong> How to report, who investigates, protection from retaliation</li>
+                            <li><strong>Consequences:</strong> Specific outcomes for different violations</li>
+                        </ul>
+                    </div>
+
+                    <div class="implementation-note">
+                        <h4>Policy Best Practices:</h4>
+                        <ul>
+                            <li><strong>Use simple language</strong> - avoid legal jargon</li>
+                            <li><strong>Provide examples</strong> - both dos and don'ts</li>
+                            <li><strong>Make them accessible</strong> - shared drive, employee handbook</li>
+                            <li><strong>Require acknowledgment</strong> - signed receipt of all policies</li>
+                            <li><strong>Update regularly</strong> - review annually, update as needed</li>
+                            <li><strong>Train on policies</strong> - don't just hand them out</li>
+                        </ul>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>Zero Tolerance ≠ Zero Trust</h4>
+                        <p>Communicate your standards clearly: "We trust our team completely. That's why we've built systems to protect everyone's integrity. Financial misconduct will result in immediate termination and legal action—this protects honest employees and deters potential wrongdoing."</p>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Communication Strategy</h4>
+                        <p>Don't just write policies—communicate them actively:</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Discuss real examples in team meetings (anonymized)</li>
+                            <li>Send periodic reminders about key policies</li>
+                            <li>Make it easy to ask questions without fear</li>
+                            <li>Celebrate when people follow policies correctly</li>
+                        </ul>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(8)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(10)">Next: Monitoring →</button>
+                    </div>
+                </div>
+
+                <!-- Section 10: Monitoring -->
+                <div class="content-section" id="section-10">
+                    <div class="section-header">
+                        <div class="section-number">10</div>
+                        <h2>Monitoring & Surprise Audits</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>People behave better when they know checks exist—and when those checks actually happen unpredictably.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>📅 Scheduled Audits</h4>
+                            <ul>
+                                <li><strong>Monthly:</strong> Internal checks by management</li>
+                                <li><strong>Quarterly:</strong> External or independent review</li>
+                                <li><strong>Annually:</strong> Comprehensive third-party audit</li>
+                            </ul>
+                            <p style="margin-top: 10px;">Even simple checks work—the goal is consistency, not perfection.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🎲 Random Spot Checks</h4>
+                            <p>Unannounced verification of:</p>
+                            <ul>
+                                <li>Client receipts vs. bank deposits</li>
+                                <li>Physical asset counts</li>
+                                <li>Expense claims and documentation</li>
+                                <li>Cash register reconciliation</li>
+                                <li>System access logs</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🔄 Mandatory Leave</h4>
+                            <p>Enforce annual leave for finance and cash-handling roles.</p>
+                            <p style="margin-top: 10px;"><strong>Why?</strong> Fraud often collapses when the person is away and can't cover their tracks. This is especially important for people who resist taking leave.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>↩️ Role Rotation</h4>
+                            <p>Periodically rotate responsibilities, especially in finance:</p>
+                            <ul>
+                                <li>Exposes hidden dependencies</li>
+                                <li>Reveals irregularities</li>
+                                <li>Prevents "only I can do this" situations</li>
+                                <li>Cross-trains team members</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="checklist">
+                        <h4>Monthly Audit Checklist (Simple Version):</h4>
+                        <div class="checklist-item">Reconcile all bank accounts to accounting records</div>
+                        <div class="checklist-item">Review all refunds and write-offs issued</div>
+                        <div class="checklist-item">Check that dual authorizations were obtained</div>
+                        <div class="checklist-item">Verify random sample of client receipts</div>
+                        <div class="checklist-item">Review expense claims for unusual patterns</div>
+                        <div class="checklist-item">Check system access logs for anomalies</div>
+                        <div class="checklist-item">Physically verify random asset locations</div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Red Flag</h4>
+                        <p>If someone is defensive about audits, avoids taking leave, or insists they're the only one who can handle certain tasks—pay close attention. These are common behavioral indicators of fraud.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(9)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(11)">Next: Technology →</button>
+                    </div>
+                </div>
+
+                <!-- Section 11: Technology -->
+                <div class="content-section" id="section-11">
+                    <div class="section-header">
+                        <div class="section-number">11</div>
+                        <h2>Technology Safeguards</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>You don't need complex or expensive systems—just the right features that create transparency and accountability.</p>
+                    </div>
+
+                    <div class="control-item" style="margin-bottom: 25px;">
+                        <h4>💻 Essential Accounting Software Features:</h4>
+                        <ul>
+                            <li><strong>Complete audit trails:</strong> Who did what, when, from where</li>
+                            <li><strong>User activity logs:</strong> All actions tracked and timestamped</li>
+                            <li><strong>No permanent deletion:</strong> Deleted transactions marked, not erased</li>
+                            <li><strong>Role-based permissions:</strong> Limit what each user can do</li>
+                            <li><strong>Alerts for manual overrides:</strong> Flag unusual corrections</li>
+                            <li><strong>Alerts for edited transactions:</strong> Notify when records change</li>
+                            <li><strong>Alerts for delayed deposits:</strong> Flag when payments don't appear in bank</li>
+                            <li><strong>Multi-user support:</strong> No shared logins</li>
+                        </ul>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🔗 System Integration</h4>
+                            <p>Link your systems to reduce manual data entry:</p>
+                            <ul>
+                                <li>CRM ↔ Invoicing</li>
+                                <li>Invoicing ↔ Accounting</li>
+                                <li>Accounting ↔ Bank feeds</li>
+                                <li>Payment gateway ↔ Accounting</li>
+                            </ul>
+                            <p style="margin-top: 10px;"><strong>Benefit:</strong> Data flows automatically without manual intervention—fewer opportunities for manipulation.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📊 Dashboard & Reporting</h4>
+                            <p>Set up real-time visibility:</p>
+                            <ul>
+                                <li>Daily cash position</li>
+                                <li>Pending client payments</li>
+                                <li>Unusual transaction patterns</li>
+                                <li>Key financial ratios</li>
+                                <li>Exceptions requiring review</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🔔 Automated Alerts</h4>
+                            <p>Configure notifications for:</p>
+                            <ul>
+                                <li>Large transactions (above threshold)</li>
+                                <li>Refunds or write-offs</li>
+                                <li>Manual journal entries</li>
+                                <li>Failed reconciliations</li>
+                                <li>System access at odd hours</li>
+                                <li>Multiple failed login attempts</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Start Simple</h4>
+                        <p>If you're currently using spreadsheets or basic tools, start with:</p>
+                        <ol style="margin-top: 10px; margin-left: 20px;">
+                            <li>Cloud accounting software (QuickBooks, Xero, Zoho Books)</li>
+                            <li>Enable bank feed integration</li>
+                            <li>Set up user permissions properly</li>
+                            <li>Turn on audit trail</li>
+                            <li>Configure basic alerts</li>
+                        </ol>
+                        <p style="margin-top: 10px;">This alone eliminates many fraud opportunities.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(10)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(12)">Next: Behavioral Signals →</button>
+                    </div>
+                </div>
+
+                <!-- Section 12: Behavioral Signals -->
+                <div class="content-section" id="section-12">
+                    <div class="section-header">
+                        <div class="section-number">12</div>
+                        <h2>Behavioral Early Warning Signals</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p><strong>Important:</strong> These signals don't prove guilt, but they justify closer review. Train managers to notice patterns, not isolated incidents.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🚩 Financial Red Flags</h4>
+                            <ul>
+                                <li>Lifestyle suddenly exceeding known income (expensive car, jewelry, vacations)</li>
+                                <li>Frequent requests for salary advances</li>
+                                <li>Visible signs of financial stress or desperation</li>
+                                <li>Signs of gambling or substance addiction</li>
+                                <li>Borrowing money from colleagues</li>
+                                <li>Personal creditors calling at work</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🚩 Behavioral Red Flags</h4>
+                            <ul>
+                                <li>Defensive reactions to routine checks or questions</li>
+                                <li>Avoiding leave or refusing to take vacations</li>
+                                <li>Refusing to train others or share responsibilities</li>
+                                <li>"Only I can handle this" attitude</li>
+                                <li>Exceptional resistance to transparency</li>
+                                <li>Working odd hours without explanation</li>
+                                <li>Reluctance to provide documentation</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🚩 Work Pattern Red Flags</h4>
+                            <ul>
+                                <li>Repeatedly first to arrive, last to leave</li>
+                                <li>Coming in on weekends "to catch up"</li>
+                                <li>Insisting on handling all client communications</li>
+                                <li>Unusual closeness with specific vendors or clients</li>
+                                <li>Frequent errors that are self-corrected</li>
+                                <li>Missing documents or incomplete records</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ How to Respond</h4>
+                        <p>If you notice these patterns:</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li><strong>Don't accuse</strong> based on signals alone</li>
+                            <li><strong>Do conduct</strong> a quiet, discreet review</li>
+                            <li><strong>Check records</strong> carefully for discrepancies</li>
+                            <li><strong>Increase monitoring</strong> temporarily</li>
+                            <li><strong>Consider an audit</strong> if patterns continue</li>
+                        </ul>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Compassionate Approach</h4>
+                        <p>If you notice someone experiencing financial stress, consider offering support <strong>before</strong> desperation turns into rationalization:</p>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Salary advance policies</li>
+                            <li>Employee assistance programs</li>
+                            <li>Financial counseling access</li>
+                            <li>Confidential conversation about challenges</li>
+                        </ul>
+                        <p style="margin-top: 10px;">Prevention through compassion is better than detection through suspicion.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(11)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(13)">Next: Psychological Safety →</button>
+                    </div>
+                </div>
+
+                <!-- Section 13: Psychological Safety -->
+                <div class="content-section" id="section-13">
+                    <div class="section-header">
+                        <div class="section-number">13</div>
+                        <h2>Psychological Safety</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p style="font-size: 1.15em;">People steal more often when they feel trapped, unheard, or treated unfairly. Creating psychological safety doesn't mean lowering controls—it means preventing the desperation that leads to theft.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🗣️ Safe Communication Channels</h4>
+                            <p>Create pathways for team members to raise concerns:</p>
+                            <ul>
+                                <li><strong>Financial stress:</strong> Salary issues, personal emergencies</li>
+                                <li><strong>Workload pressure:</strong> Unrealistic expectations, burnout</li>
+                                <li><strong>Ethical concerns:</strong> Witnessing misconduct</li>
+                                <li><strong>Process issues:</strong> System problems or unclear procedures</li>
+                            </ul>
+                            <p style="margin-top: 10px;">Separate listening from decision-making—people need to feel heard.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🤝 Support, Not Suspicion</h4>
+                            <p>Frame controls properly:</p>
+                            <ul>
+                                <li>"These systems protect everyone's integrity"</li>
+                                <li>"We verify because we care about our team"</li>
+                                <li>"Controls ensure fairness for all"</li>
+                                <li>"These processes protect you too"</li>
+                            </ul>
+                            <p style="margin-top: 10px;">Avoid: "We do this because we don't trust you"</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🎯 Reduce Pressure</h4>
+                            <p>Be aware of situations that create desperation:</p>
+                            <ul>
+                                <li>Personal financial crises</li>
+                                <li>Family or health emergencies</li>
+                                <li>Unrealistic targets or quotas</li>
+                                <li>Fear of job loss</li>
+                                <li>Gambling or addiction issues</li>
+                            </ul>
+                            <p style="margin-top: 10px;">Provide support paths before pressure becomes unbearable.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📢 Clear Ownership</h4>
+                            <p>Reduce rationalization by making ownership explicit:</p>
+                            <ul>
+                                <li>"Client money is never yours at any point"</li>
+                                <li>"Assets are company trust, not employee perks"</li>
+                                <li>"We expect 100% accuracy and honesty"</li>
+                            </ul>
+                            <p style="margin-top: 10px;">Reinforce through messaging, not just assumptions.</p>
+                        </div>
+                    </div>
+
+                    <div class="implementation-note">
+                        <h4>Remember: Empathy ≠ Relaxed Controls</h4>
+                        <p>You can be kind, supportive, and understanding while maintaining strict financial controls. These are not opposites—they work together:</p>
+                        <ul>
+                            <li><strong>Controls</strong> eliminate opportunity</li>
+                            <li><strong>Empathy</strong> reduces pressure and rationalization</li>
+                            <li><strong>Together</strong> they create a healthy, fraud-resistant culture</li>
+                        </ul>
+                    </div>
+
+                    <div class="key-principle">
+                        Most internal theft is rationalized, not planned. Reduce shame, secrecy, pressure, and ambiguity—and your controls become far more effective.
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(12)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(14)">Next: Leadership Self-Check →</button>
+                    </div>
+                </div>
+
+                <!-- Section 14: Leadership -->
+                <div class="content-section" id="section-14">
+                    <div class="section-header">
+                        <div class="section-number">14</div>
+                        <h2>Leadership Self-Check</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p style="font-size: 1.2em;"><strong>Your behavior defines the ethical ceiling of your organization.</strong> Your team takes cues from what you do, not what you say.</p>
+                    </div>
+
+                    <div class="checklist">
+                        <h4>Ask Yourself Regularly:</h4>
+                        <div class="checklist-item">Am I rewarding results while ignoring the methods used to achieve them?</div>
+                        <div class="checklist-item">Have I over-trusted a single individual with too much control or access?</div>
+                        <div class="checklist-item">Do people fear speaking up more than they fear breaking rules?</div>
+                        <div class="checklist-item">Am I modeling the transparency I expect from others?</div>
+                        <div class="checklist-item">Do I react consistently to violations regardless of who commits them?</div>
+                        <div class="checklist-item">Have I created a culture where "making the numbers" matters more than how we make them?</div>
+                        <div class="checklist-item">Am I accessible when team members have concerns?</div>
+                        <div class="checklist-item">Do I celebrate ethical behavior as much as financial results?</div>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🎭 Lead by Example</h4>
+                            <ul>
+                                <li>Follow the same rules you set for others</li>
+                                <li>Be transparent about your own finances and decisions</li>
+                                <li>Admit mistakes openly</li>
+                                <li>Show that integrity matters more than convenience</li>
+                                <li>Never ask others to bend rules for you</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>⚖️ Consistent Consequences</h4>
+                            <ul>
+                                <li>Apply rules equally to everyone</li>
+                                <li>Don't give star performers a pass</li>
+                                <li>Act quickly when violations occur</li>
+                                <li>Communicate consequences appropriately</li>
+                                <li>Never sweep issues under the rug</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>👂 Listen and Learn</h4>
+                            <ul>
+                                <li>Ask for feedback on controls</li>
+                                <li>Listen when people raise concerns</li>
+                                <li>Adjust processes that create unnecessary pressure</li>
+                                <li>Thank people for speaking up</li>
+                                <li>Act on feedback you receive</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🔍 Regular Self-Audit</h4>
+                            <ul>
+                                <li>Review your own decisions quarterly</li>
+                                <li>Ask trusted advisors for honest feedback</li>
+                                <li>Consider: "What message am I sending?"</li>
+                                <li>Examine your blind spots</li>
+                                <li>Adjust your behavior based on impact</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Common Leadership Mistakes</h4>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li><strong>Over-trusting "loyal" employees:</strong> Fraud often comes from trusted insiders</li>
+                            <li><strong>Ignoring small violations:</strong> "Just this once" becomes "all the time"</li>
+                            <li><strong>Prioritizing comfort over controls:</strong> "We're family" doesn't replace systems</li>
+                            <li><strong>Shooting the messenger:</strong> Punishing people who raise concerns</li>
+                            <li><strong>Special treatment:</strong> Different rules for different people breeds resentment</li>
+                        </ul>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(13)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(15)">Next: Legal & Insurance →</button>
+                    </div>
+                </div>
+
+                <!-- Section 15: Legal & Insurance -->
+                <div class="content-section" id="section-15">
+                    <div class="section-header">
+                        <div class="section-number">15</div>
+                        <h2>Legal & Insurance Safeguards</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p>Hope for the best, but prepare for the worst. Legal protection and insurance are your last line of defense when prevention fails.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🛡️ Insurance Protection</h4>
+                            <p><strong>Fidelity Insurance / Employee Fraud Insurance</strong></p>
+                            <ul>
+                                <li>Covers financial losses from employee theft</li>
+                                <li>Protects against embezzlement, forgery, fraud</li>
+                                <li>Typically covers money, securities, and property</li>
+                                <li>Cost depends on business size and coverage amount</li>
+                            </ul>
+                            <p style="margin-top: 10px;">Consult with a business insurance broker to assess your needs.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📋 Documentation for Legal Action</h4>
+                            <p>Maintain clear records to support legal action:</p>
+                            <ul>
+                                <li>Signed employment contracts</li>
+                                <li>Policy acknowledgment forms</li>
+                                <li>Audit trails from systems</li>
+                                <li>Communication records</li>
+                                <li>Investigation findings</li>
+                                <li>Evidence of theft or fraud</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>⚖️ Legal Review</h4>
+                            <p>Have a legal advisor review:</p>
+                            <ul>
+                                <li><strong>Employment contracts:</strong> Ensure they're enforceable</li>
+                                <li><strong>Company policies:</strong> Check legal compliance</li>
+                                <li><strong>Termination procedures:</strong> Avoid wrongful termination claims</li>
+                                <li><strong>Recovery mechanisms:</strong> How to recover stolen funds</li>
+                                <li><strong>Local labor laws:</strong> Ensure compliance</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🚨 When Theft Occurs</h4>
+                            <p>Have a plan before you need it:</p>
+                            <ul>
+                                <li>Immediately secure all evidence</li>
+                                <li>Suspend the employee (with or without pay per laws)</li>
+                                <li>Conduct internal investigation</li>
+                                <li>Consult legal counsel</li>
+                                <li>File police report if appropriate</li>
+                                <li>Pursue civil recovery if warranted</li>
+                                <li>Notify insurance company</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="implementation-note">
+                        <h4>Recovery Options When Theft is Discovered:</h4>
+                        <ul>
+                            <li><strong>Civil lawsuit:</strong> Sue for recovery of funds/assets</li>
+                            <li><strong>Criminal prosecution:</strong> File police complaint</li>
+                            <li><strong>Settlement agreement:</strong> Negotiate repayment to avoid prosecution</li>
+                            <li><strong>Salary deduction:</strong> Where legally permitted with consent</li>
+                            <li><strong>Insurance claim:</strong> If you have fidelity insurance</li>
+                        </ul>
+                        <p style="margin-top: 15px;"><strong>Important:</strong> Always consult with a lawyer before taking action. Laws vary by jurisdiction.</p>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ Legal Considerations</h4>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Document everything—poor documentation weakens your case</li>
+                            <li>Maintain confidentiality during investigations</li>
+                            <li>Follow proper termination procedures to avoid wrongful termination claims</li>
+                            <li>Don't make accusations publicly without solid proof</li>
+                            <li>Be aware of defamation risks</li>
+                        </ul>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(14)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(16)">Next: Implementation →</button>
+                    </div>
+                </div>
+
+                <!-- Section 16: Implementation Roadmap -->
+                <div class="content-section" id="section-16">
+                    <div class="section-header">
+                        <div class="section-number">🚀</div>
+                        <h2>Implementation Roadmap</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p style="font-size: 1.15em;">Don't try to implement everything at once. Use this phased approach to build a comprehensive theft prevention system over 3-4 months.</p>
+                    </div>
+
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🚀 Week 1-2: Foundation</h4>
+                            <p><strong>Priority: Financial Controls</strong></p>
+                            <ul>
+                                <li>Audit current financial processes</li>
+                                <li>Implement segregation of duties</li>
+                                <li>Set up dual authorization for high-value transactions</li>
+                                <li>Start daily reconciliation practice</li>
+                                <li>Move to direct payment collection (no personal accounts)</li>
+                            </ul>
+                            <p style="margin-top: 10px; color: #1e3c72; font-weight: 600;">Quick Win: Daily reconciliation alone catches most issues early.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📅 Week 3-4: Documentation</h4>
+                            <p><strong>Priority: Policies & Procedures</strong></p>
+                            <ul>
+                                <li>Write clear financial handling policies</li>
+                                <li>Update employment contract templates</li>
+                                <li>Create asset register (cars, laptops, phones)</li>
+                                <li>Document all critical procedures</li>
+                                <li>Set up policy acknowledgment process</li>
+                            </ul>
+                            <p style="margin-top: 10px; color: #1e3c72; font-weight: 600;">Quick Win: Clear policies eliminate ambiguity and rationalization.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>💻 Month 2: Technology Setup</h4>
+                            <p><strong>Priority: Systems & Automation</strong></p>
+                            <ul>
+                                <li>Implement or upgrade accounting software</li>
+                                <li>Set up automated alerts and notifications</li>
+                                <li>Configure Google Workspace ownership properly</li>
+                                <li>Set up automated cloud backup system</li>
+                                <li>Integrate CRM with invoicing and accounting</li>
+                                <li>Enable audit trails on all systems</li>
+                            </ul>
+                            <p style="margin-top: 10px; color: #1e3c72; font-weight: 600;">Quick Win: Automation reduces manual handling and fraud opportunities.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🔄 Month 3: Culture & Monitoring</h4>
+                            <p><strong>Priority: Training & Oversight</strong></p>
+                            <ul>
+                                <li>Train all team members on new policies</li>
+                                <li>Communicate core values clearly</li>
+                                <li>Start regular audit schedule (monthly/quarterly)</li>
+                                <li>Implement surprise spot checks</li>
+                                <li>Set up asset tracking (GPS, MDM software)</li>
+                                <li>Begin role rotation plan</li>
+                            </ul>
+                            <p style="margin-top: 10px; color: #1e3c72; font-weight: 600;">Quick Win: Visible monitoring deters most potential fraud.</p>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>📈 Month 4+: Continuous Improvement</h4>
+                            <p><strong>Priority: Refinement & Optimization</strong></p>
+                            <ul>
+                                <li>Review effectiveness of controls</li>
+                                <li>Gather feedback from team</li>
+                                <li>Adjust policies based on learnings</li>
+                                <li>Consider fidelity insurance</li>
+                                <li>Get legal review of contracts and policies</li>
+                                <li>Conduct comprehensive external audit</li>
+                            </ul>
+                            <p style="margin-top: 10px; color: #1e3c72; font-weight: 600;">Quick Win: Regular reviews keep controls effective over time.</p>
+                        </div>
+                    </div>
+
+                    <div class="key-principle" style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 15px;">Remember</h3>
+                        <p>Perfect implementation is not the goal—consistent improvement is. Start with the basics, build gradually, and adjust as you learn.</p>
+                    </div>
+
+                    <div class="implementation-note">
+                        <h4>Priority Order (If Resources Are Limited):</h4>
+                        <ol style="margin-left: 20px;">
+                            <li><strong>Financial Controls:</strong> Segregation of duties, dual authorization, daily reconciliation</li>
+                            <li><strong>Direct Payments:</strong> Eliminate personal account collections</li>
+                            <li><strong>Written Policies:</strong> Clear expectations and consequences</li>
+                            <li><strong>Accounting Software:</strong> With audit trails and alerts</li>
+                            <li><strong>Asset Tracking:</strong> Register and accountability</li>
+                            <li><strong>Regular Audits:</strong> Monthly and quarterly checks</li>
+                            <li><strong>Culture Building:</strong> Values and psychological safety</li>
+                            <li><strong>Technology Enhancements:</strong> Advanced integrations and automation</li>
+                        </ol>
+                    </div>
+
+                    <div class="checklist" style="margin-top: 30px;">
+                        <h4>Success Indicators (After 3-6 Months):</h4>
+                        <div class="checklist-item">All financial transactions have proper dual authorization</div>
+                        <div class="checklist-item">Daily reconciliations happen consistently without discrepancies</div>
+                        <div class="checklist-item">All team members have acknowledged written policies</div>
+                        <div class="checklist-item">Accounting system has complete audit trail enabled</div>
+                        <div class="checklist-item">Regular audits are scheduled and completed</div>
+                        <div class="checklist-item">Asset register is up-to-date and verified quarterly</div>
+                        <div class="checklist-item">Team understands and respects the controls</div>
+                        <div class="checklist-item">No resistance to transparency or verification processes</div>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Final Advice</h4>
+                        <p><strong>Trust, but Verify</strong> - A healthy culture reduces risk, but never replace controls with trust alone. The best prevention combines strong systems with genuine care for your team.</p>
+                        <p style="margin-top: 15px;">If you ever feel overwhelmed, remember: even implementing 50% of these controls puts you ahead of most businesses and significantly reduces your risk.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(15)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(17)">Next: Quick Checklist →</button>
+                    </div>
+                </div>
+
+                <!-- Section 17: Quick Reference Checklist -->
+                <div class="content-section" id="section-17">
+                    <div class="section-header">
+                        <div class="section-number">✓</div>
+                        <h2>Quick Reference Checklist</h2>
+                    </div>
+
+                    <div class="intro-box">
+                        <p style="font-size: 1.15em;">Use this checklist for regular reviews. Print it, share it with your management team, and use it to ensure your controls remain effective.</p>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Daily Controls</h3>
+                    <div class="checklist">
+                        <h4>Every Business Day:</h4>
+                        <div class="checklist-item">Reconcile all client receipts with bank entries</div>
+                        <div class="checklist-item">Verify all cash collections have same-day deposit receipts</div>
+                        <div class="checklist-item">Review automated system alerts for unusual transactions</div>
+                        <div class="checklist-item">Check that dual authorization was obtained for high-value transactions</div>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Weekly Controls</h3>
+                    <div class="checklist">
+                        <h4>Every Week:</h4>
+                        <div class="checklist-item">Review all refunds and write-offs issued</div>
+                        <div class="checklist-item">Check pending client payments aging report</div>
+                        <div class="checklist-item">Verify no manual overrides or corrections without proper approval</div>
+                        <div class="checklist-item">Review expense claims submitted for unusual patterns</div>
+                        <div class="checklist-item">Spot-check random invoices against client confirmations</div>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Monthly Controls</h3>
+                    <div class="checklist">
+                        <h4>Every Month:</h4>
+                        <div class="checklist-item">Complete bank reconciliation for all accounts</div>
+                        <div class="checklist-item">Review all journal entries and adjustments</div>
+                        <div class="checklist-item">Conduct surprise spot check on cash handling</div>
+                        <div class="checklist-item">Verify random sample of client receipts vs bank deposits</div>
+                        <div class="checklist-item">Review system access logs for anomalies or odd-hour access</div>
+                        <div class="checklist-item">Check all dual authorizations were properly documented</div>
+                        <div class="checklist-item">Review deleted or voided transactions in accounting system</div>
+                        <div class="checklist-item">Verify asset locations through random physical checks</div>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Quarterly Controls</h3>
+                    <div class="checklist">
+                        <h4>Every Quarter:</h4>
+                        <div class="checklist-item">Conduct independent review or external audit</div>
+                        <div class="checklist-item">Physical verification of all major assets (cars, laptops, phones)</div>
+                        <div class="checklist-item">Review and update user access permissions across all systems</div>
+                        <div class="checklist-item">Test cloud backup restoration (ensure backups actually work)</div>
+                        <div class="checklist-item">Review all policies and update if needed</div>
+                        <div class="checklist-item">Rotate responsibilities in finance roles where possible</div>
+                        <div class="checklist-item">Review employee behavioral patterns for red flags</div>
+                        <div class="checklist-item">Verify Google Workspace file ownership is correct</div>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Annual Controls</h3>
+                    <div class="checklist">
+                        <h4>Every Year:</h4>
+                        <div class="checklist-item">Comprehensive external audit by third-party</div>
+                        <div class="checklist-item">Review and update all employment contracts</div>
+                        <div class="checklist-item">Refresh all written policies and communicate updates</div>
+                        <div class="checklist-item">Mandatory password changes across all systems</div>
+                        <div class="checklist-item">Review fidelity insurance coverage adequacy</div>
+                        <div class="checklist-item">Legal review of contracts, policies, and procedures</div>
+                        <div class="checklist-item">Evaluate effectiveness of all controls and adjust</div>
+                        <div class="checklist-item">Train all staff on updated policies and procedures</div>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Critical Red Flags - Investigate Immediately</h3>
+                    <div class="warning-box">
+                        <h4>⚠️ Stop and Investigate If You Notice:</h4>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Missing or delayed bank deposits</li>
+                            <li>Client complaints about payments not being credited</li>
+                            <li>Unexplained discrepancies in reconciliations</li>
+                            <li>Employee lifestyle suddenly exceeding their income</li>
+                            <li>Resistance to taking leave or sharing responsibilities</li>
+                            <li>"Only I can handle this" attitude about financial tasks</li>
+                            <li>Defensive reactions to routine checks or questions</li>
+                            <li>Frequent self-corrections or unexplained adjustments</li>
+                            <li>Working odd hours without clear explanation</li>
+                            <li>Missing documentation or incomplete records</li>
+                            <li>Unusual closeness with specific vendors or clients</li>
+                            <li>Multiple failed login attempts on financial systems</li>
+                        </ul>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Non-Negotiable Controls (Never Skip)</h3>
+                    <div class="control-grid">
+                        <div class="control-item">
+                            <h4>🔴 Absolutely Essential</h4>
+                            <ul>
+                                <li><strong>Segregation of duties</strong> - One person never handles all financial steps</li>
+                                <li><strong>Daily reconciliation</strong> - Receipts must match bank entries every day</li>
+                                <li><strong>Dual authorization</strong> - Two approvals for payments and refunds</li>
+                                <li><strong>Direct payments only</strong> - No cash to personal accounts</li>
+                                <li><strong>System-generated invoices</strong> - No manual invoices</li>
+                                <li><strong>Audit trails enabled</strong> - Track who did what, when</li>
+                                <li><strong>Regular audits</strong> - Monthly internal, quarterly external</li>
+                                <li><strong>Immediate access revocation</strong> - On exit or suspicion</li>
+                            </ul>
+                        </div>
+
+                        <div class="control-item">
+                            <h4>🟡 Highly Recommended</h4>
+                            <ul>
+                                <li><strong>Cloud backups</strong> - Protect against data loss</li>
+                                <li><strong>Asset tracking</strong> - GPS for vehicles, MDM for devices</li>
+                                <li><strong>Written policies</strong> - Clear expectations documented</li>
+                                <li><strong>Background checks</strong> - Especially for finance roles</li>
+                                <li><strong>Two-factor authentication</strong> - On all financial systems</li>
+                                <li><strong>Mandatory leave</strong> - For all finance staff</li>
+                                <li><strong>Role rotation</strong> - Prevent single-person dependencies</li>
+                                <li><strong>Fidelity insurance</strong> - Financial protection</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h3 style="color: #1e3c72; margin: 30px 0 20px 0; font-size: 1.5em;">Quick Self-Assessment</h3>
+                    <div class="implementation-note">
+                        <h4>Score Your Current Controls (1 = No, 2 = Partial, 3 = Yes):</h4>
+                        <ul>
+                            <li>___ Different people handle sales, payments, recording, and reconciliation</li>
+                            <li>___ All payments above threshold require two approvals</li>
+                            <li>___ We reconcile receipts to bank deposits daily</li>
+                            <li>___ All client payments go directly to company accounts</li>
+                            <li>___ We use system-generated invoices only (no manual)</li>
+                            <li>___ Our accounting software has complete audit trails</li>
+                            <li>___ We conduct regular monthly internal audits</li>
+                            <li>___ All staff have signed and acknowledged our policies</li>
+                            <li>___ We have automated backups of all business data</li>
+                            <li>___ We track all company assets in a central register</li>
+                        </ul>
+                        <p style="margin-top: 20px; font-weight: 600;">
+                            <strong>Scoring:</strong><br>
+                            25-30: Excellent - Maintain and refine<br>
+                            18-24: Good - Focus on gaps<br>
+                            10-17: Needs work - Prioritize improvements<br>
+                            Below 10: High risk - Immediate action required
+                        </p>
+                    </div>
+
+                    <div class="key-principle" style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 15px;">The Golden Rule</h3>
+                        <p><strong>Trust, but Verify.</strong></p>
+                        <p style="margin-top: 15px;">Regular verification isn't about distrust—it's about protecting everyone's integrity and ensuring fairness for all.</p>
+                    </div>
+
+                    <div class="tip-box">
+                        <h4>💡 Pro Tip: Print This Checklist</h4>
+                        <p>Print this page and keep it somewhere visible. Use it during your monthly review meetings. Check off items as you complete them. Make it a routine, not a reaction to problems.</p>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="nav-button" onclick="showSection(16)">← Previous</button>
+                        <button class="nav-button" onclick="showSection(0)">↺ Back to Start</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = 0;
+        const totalSections = 18; // 0-17
+
+        function showSection(index) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById('section-' + index).classList.add('active');
+            
+            // Update navigation
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            navItems[index].classList.add('active');
+            
+            // Scroll to top of content
+            document.querySelector('.content-area').scrollTop = 0;
+            
+            // Update progress bar
+            const progress = (index / (totalSections - 1)) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            
+            currentSection = index;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            showSection(0);
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight' && currentSection < totalSections - 1) {
+                showSection(currentSection + 1);
+            } else if (e.key === 'ArrowLeft' && currentSection > 0) {
+                showSection(currentSection - 1);
+            }
+        });
+    </script>
+</body>
+</html>
